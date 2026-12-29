@@ -9,10 +9,25 @@ const KEY = 'studyhome.black7.v1';
 
 const QUOTES = [
   ['ছোট ছোট সেশনই বড় ফল আনে — এখনই এক সেশন শুরু করো।', 'আজকের ২৫ মিনিট আগামী দিনের আত্মবিশ্বাস।'],
+  ['"নিশ্চয়ই কষ্টের সাথেই স্বস্তি রয়েছে।"', '— সূরা আশ-শারহ (৯৪:৬)'],
   ['একটি অধ্যায় শেষ করো, দেখবে মন নিজেই হালকা হয়ে যাবে।', 'নিয়মিততা প্রতিভার চেয়েও শক্তিশালী।'],
+  ['"আর যে ব্যক্তি আল্লাহর ওপর ভরসা করে, তিনিই তার জন্য যথেষ্ট।"', '— সূরা আত-তালাক (৬৫:৩)'],
   ['ফোন দূরে রাখো, টাইমার চালু করো — তুমি পারবে।', 'প্রতিটি সেশন তোমার লক্ষ্যের এক ধাপ কাছে।'],
-  ['কঠিন টপিকটা আজই ছুঁয়ে দেখো, কাল আর ভয় লাগবে না।', 'শুরু করাটাই আসল জয়।'],
-  ['যারা আজ পরিশ্রম করে, কাল তারাই আত্মবিশ্বাসের সাথে হাসে।', 'তোমার স্বপ্ন তোমার ফোকাসের অপেক্ষায়।']
+  ['"হে আমার রব, আমার জ্ঞান বৃদ্ধি করে দিন।"', '— সূরা ত্বহা (২০:১১৪)'],
+  ['কঠিন টপিকটা আজই ছুঁয়ে দেখো, কাল আর ভয় লাগবে না।', 'শুরু করাটাই আসল জয়।'],
+  ['"নিশ্চয়ই আল্লাহ ধৈর্যশীলদের সাথে আছেন।"', '— সূরা আল-বাকারা (২:১৫৩)'],
+  ['যারা আজ পরিশ্রম করে, কাল তারাই আত্মবিশ্বাসের সাথে হাসে।', 'তোমার স্বপ্ন তোমার ফোকাসের অপেক্ষায়।'],
+  ['"মানুষ তাই পায়, যার জন্য সে চেষ্টা করে।"', '— সূরা আন-নাজম (৫৩:৩৯)'],
+  ['বিরতি নাও, কিন্তু হাল ছেড়ো না।', 'ধারাবাহিকতাই সফলতার আসল চাবিকাঠি।'],
+  ['"আল্লাহ কোনো আত্মাকে তার সাধ্যের অতিরিক্ত বোঝা চাপিয়ে দেন না।"', '— সূরা আল-বাকারা (২:২৮৬)'],
+  ['মনোযোগ দিয়ে পড়া ১ ঘণ্টা, বিক্ষিপ্ত ৫ ঘণ্টার চেয়েও মূল্যবান।', 'গুণগত মানই আসল শক্তি।'],
+  ['"আর তোমরা হতাশ হয়ো না, দুঃখিতও হয়ো না; তোমরাই বিজয়ী হবে যদি তোমরা মুমিন হও।"', '— সূরা আলে ইমরান (৩:১৩৯)'],
+  ['আজকে যেটুকু শিখলে, কাল তা-ই তোমাকে অন্যদের চেয়ে এগিয়ে রাখবে।', 'নিজের সাথে প্রতিদিন প্রতিযোগিতা করো।'],
+  ['"অতএব, তোমরা আমাকে স্মরণ করো, আমিও তোমাদের স্মরণ করব।"', '— সূরা আল-বাকারা (২:১৫২)'],
+  ['ভুল থেকে শেখাটাই প্রকৃত উন্নতির লক্ষণ।', 'প্রতিটি ভুল তোমাকে আরও দক্ষ করে তোলে।'],
+  ['"নিশ্চয়ই সৎকর্মশীলদের প্রতিদান আল্লাহ নষ্ট করেন না।"', '— সূরা হুদ (১১:১১৫)'],
+  ['যে কাজটা আজ ফেলে রাখবে, কাল সেটা আরও বড় বোঝা হয়ে দাঁড়াবে।', 'এখনই শুরু করো, পরে নিজেকে ধন্যবাদ দেবে।'],
+  ['"সুতরাং যখন তুমি অবসর পাবে, তখন পরিশ্রম করো।"', '— সূরা আশ-শারহ (৯৪:৭)']
 ];
 
 const QUICK_CHEERS = [
@@ -55,11 +70,10 @@ const defaultData = () => ({
   roomCode: 'MAIN',
   profile: { name: 'তুমি', avatar: '🧑‍🎓', color: '#00E59B' },
   subjects: [
-    { id: 's1', name: 'পদার্থবিজ্ঞান', color: '#00E59B' },
-    { id: 's2', name: 'গণিত', color: '#00C2FF' },
-    { id: 's3', name: 'রসায়ন', color: '#9B5CFF' },
-    { id: 's4', name: 'ইংরেজি', color: '#FF4D94' },
-    { id: 's5', name: 'তথ্য প্রযুক্তি', color: '#FFC83D' }
+    { id: 's1', name: 'Physics', color: '#00E59B' },
+    { id: 's2', name: 'Mathematics', color: '#00C2FF' },
+    { id: 's3', name: 'Chemistry', color: '#9B5CFF' },
+    { id: 's4', name: 'English', color: '#FF4D94' }
   ],
   sessions: [],
   tasks: [
@@ -182,7 +196,11 @@ function rotateQuote() {
   qEl.classList.add('moti-fade');
   pEl.classList.add('moti-fade');
   setTimeout(() => {
-    qi = (qi + 1) % QUOTES.length;
+    let next = qi;
+    if (QUOTES.length > 1) {
+      while (next === qi) next = Math.floor(Math.random() * QUOTES.length);
+    }
+    qi = next;
     qEl.textContent = QUOTES[qi][0];
     pEl.textContent = QUOTES[qi][1];
     renderMotiDots();
@@ -332,8 +350,8 @@ function todayMinutes() {
 function renderChips() {
   $('#chips').innerHTML = S.subjects.map(s =>
     `<button class="chip ${s.id === activeSubj ? 'on' : ''}" style="--c:${s.color}" data-subj="${s.id}"><i></i>${esc(s.name)}</button>`
-  ).join('');
-  $$('#chips .chip').forEach(b => b.onclick = () => { activeSubj = b.dataset.subj; renderChips(); });
+  ).join('') + `<button class="chip add-chip" data-act="addSubject" title="Add Subject">+ Add</button>`;
+  $$('#chips .chip[data-subj]').forEach(b => b.onclick = () => { activeSubj = b.dataset.subj; renderChips(); });
 }
 
 function renderToday() {
@@ -475,11 +493,26 @@ function openMsgDialog(friend, title, info, defaultMsg) {
   dlg.showModal();
 }
 
+let lbPeriod = 'today';
+
+function weekMinutes() {
+  const cutoff = new Date(Date.now() - 6 * 86400000).toISOString().slice(0, 10);
+  return S.sessions.filter(s => s.date >= cutoff).reduce((a, b) => a + b.min, 0);
+}
+
 function renderLB() {
   const members = getActiveRoomMembers().filter(m => m.name !== S.profile.name);
+  const isWeek = lbPeriod === 'week';
+  const myMin = isWeek ? weekMinutes() : todayMinutes();
   const all = [
-    { name: S.profile.name + ' (তুমি)', avatar: S.profile.avatar, min: todayMinutes(), color: S.profile.color, me: true },
-    ...members.map(f => ({ name: f.name, avatar: f.avatar, min: f.todayMin, color: f.color, me: false }))
+    { name: S.profile.name + ' (তুমি)', avatar: S.profile.avatar, min: myMin, color: S.profile.color, me: true },
+    ...members.map(f => ({
+      name: f.name,
+      avatar: f.avatar,
+      min: isWeek ? (f.weekMin || f.todayMin * 5) : f.todayMin,
+      color: f.color,
+      me: false
+    }))
   ].sort((a, b) => b.min - a.min);
   const top3 = [all[1], all[0], all[2]].filter(Boolean);
   $('#lbBody').innerHTML = `
@@ -526,9 +559,11 @@ function renderTasks() {
     return `<div class="plan-group"><div class="plan-group-h">${title} (${bn(list.length)})</div><ul class="tasks">${
       list.map(t => {
         const sb = S.subjects.find(x => x.id === t.subjectId) || S.subjects[0];
+        const pMap = { high: 'জরুরি', medium: 'স্বাভাবিক', low: 'কম' };
+        const pLabel = pMap[t.priority] || 'স্বাভাবিক';
         return `<li class="task ${t.done ? 'done' : ''}" style="--sc:${sb.color}">
           <button class="ck" data-tog="${t.id}">${t.done ? '✓' : ''}</button>
-          <div class="grow"><div class="tt">${esc(t.title)}</div><div class="m">${esc(sb.name)}</div></div>
+          <div class="grow"><div class="tt">${esc(t.title)}</div><div class="m">${esc(sb.name)} • ${pLabel}</div></div>
           <button class="icon-btn" data-del="${t.id}" title="মুছো">✕</button>
         </li>`;
       }).join('')
@@ -580,14 +615,29 @@ function renderStats() {
     <div class="kpi"><b>${bn(S.sessions.length)} টি</b><span>মোট সেশন</span></div>
     <div class="kpi"><b>${bn(S.tasks.filter(t => t.done).length)} টি</b><span>সম্পন্ন কাজ</span></div>
   `;
-  const days = ['শনি', 'রবি', 'সোম', 'মঙ্গল', 'বুধ', 'বৃহ', 'শুক্র'];
-  $('#weekChart').innerHTML = `<div class="plot">${days.map((_, i) => `<div class="b ${i === 6 ? 'hit' : ''}" style="height:${25 + ((i * 19 + totalMin) % 70)}%"></div>`).join('')}</div><div class="plot-l">${days.map(d => `<div>${d}</div>`).join('')}</div>`;
+  const dayNames = ['রবি', 'সোম', 'মঙ্গল', 'বুধ', 'বৃহ', 'শুক্র', 'শনি'];
+  const last7 = Array.from({ length: 7 }, (_, idx) => {
+    const dt = new Date(Date.now() - (6 - idx) * 86400000);
+    const iso = dt.toISOString().slice(0, 10);
+    const m = S.sessions.filter(s => s.date === iso).reduce((a, b) => a + b.min, 0);
+    return { label: dayNames[dt.getDay()], iso, min: m };
+  });
+  const maxDay = Math.max(60, ...last7.map(x => x.min));
+  $('#weekChart').innerHTML = `<div class="plot">${last7.map(x => {
+    const h = x.min ? Math.max(8, Math.round((x.min / maxDay) * 100)) : 2;
+    return `<div class="b ${x.min ? 'hit' : ''}" style="height:${h}%" title="${x.iso}: ${bn(x.min)} মি."></div>`;
+  }).join('')}</div><div class="plot-l">${last7.map(x => `<div>${x.label}</div>`).join('')}</div>`;
   $('#subjBreak').innerHTML = S.subjects.map(s => {
     const sm = S.sessions.filter(x => x.subject === s.name).reduce((a, b) => a + b.min, 0);
     const pct = totalMin ? Math.round((sm / totalMin) * 100) : 0;
     return `<div style="margin-bottom:10px"><div class="prog-top"><span>${esc(s.name)}</span><b>${bn(sm)} মি. (${bn(pct)}%)</b></div><div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${s.color}"></div></div></div>`;
   }).join('');
-  $('#heat').innerHTML = Array.from({ length: 30 }, (_, i) => `<i data-l="${(i + totalMin) % 5}" title="দিন ${bn(i + 1)}"></i>`).join('');
+  $('#heat').innerHTML = Array.from({ length: 30 }, (_, idx) => {
+    const iso = new Date(Date.now() - (29 - idx) * 86400000).toISOString().slice(0, 10);
+    const m = S.sessions.filter(s => s.date === iso).reduce((a, b) => a + b.min, 0);
+    const lvl = m === 0 ? 0 : m < 30 ? 1 : m < 60 ? 2 : m < 120 ? 3 : 4;
+    return `<i data-l="${lvl}" title="${iso}: ${bn(m)} মি."></i>`;
+  }).join('');
   $('#histList').innerHTML = S.sessions.slice(0, 6).map(s => `<li><span class="dot" style="--c:${s.color}"></span><div class="grow"><div class="t">${esc(s.subject)}</div><div class="m">${esc(s.date)}</div></div><span class="v">${bn(s.min)} মি.</span></li>`).join('') || `<li class="empty">এখনো কোনো সেশন নেই।</li>`;
 }
 
@@ -634,6 +684,13 @@ $$('#cdRow .pill').forEach(b => b.onclick = () => {
   resetTimer();
 });
 
+$$('#lbPeriod button').forEach(b => b.onclick = () => {
+  $$('#lbPeriod button').forEach(x => x.classList.remove('on'));
+  b.classList.add('on');
+  lbPeriod = b.dataset.p;
+  renderLB();
+});
+
 $$('#planFilter button').forEach(b => b.onclick = () => {
   $$('#planFilter button').forEach(x => x.classList.remove('on'));
   b.classList.add('on');
@@ -652,11 +709,36 @@ $('#inWeekly').onchange = e => { S.weeklyTarget = Math.max(1, Number(e.target.va
 document.addEventListener('click', e => {
   const act = e.target.closest('[data-act]')?.dataset.act;
   if (act === 'addTask') {
-    const t = prompt('নতুন কাজের নাম লিখো:');
-    if (t && t.trim()) {
-      S.tasks.unshift({ id: Date.now().toString(36), title: t.trim(), subjectId: S.subjects[0].id, done: false });
-      save(); renderTasks(); renderToday();
-    }
+    const dlg = $('#dlg'), form = $('#dlgForm');
+    form.innerHTML = `
+      <h3>নতুন কাজ যোগ করো</h3>
+      <label>কাজের নাম<input id="tkTitle" type="text" required maxlength="80" placeholder="যেমন: অধ্যায় ৪-এর ম্যাথ অনুশীলন"></label>
+      <label>বিষয় (Subject)<select id="tkSubj">${S.subjects.map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join('')}</select></label>
+      <label>গুরুত্ব<select id="tkPrio">
+        <option value="high">জরুরি (High)</option>
+        <option value="medium" selected>স্বাভাবিক (Medium)</option>
+        <option value="low">কম (Low)</option>
+      </select></label>
+      <div class="row">
+        <button type="button" class="btn ghost sm" id="dlgCancel">বাতিল</button>
+        <button type="submit" class="btn go sm">যোগ করো</button>
+      </div>
+    `;
+    $('#dlgCancel').onclick = () => dlg.close();
+    form.onsubmit = ev => {
+      ev.preventDefault();
+      const title = $('#tkTitle').value.trim();
+      if (!title) return;
+      S.tasks.unshift({
+        id: Date.now().toString(36),
+        title,
+        subjectId: $('#tkSubj').value,
+        priority: $('#tkPrio').value,
+        done: false
+      });
+      save(); renderTasks(); renderToday(); dlg.close();
+    };
+    dlg.showModal();
   } else if (act === 'addGoal') {
     const t = prompt('নতুন লক্ষ্যের নাম লিখো:');
     if (t && t.trim()) {
