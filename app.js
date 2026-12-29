@@ -114,6 +114,20 @@ async function syncFirebase(path, payload) {
   } catch {}
 }
 
+async function syncMyPresence(statusOverride) {
+  if (!FIREBASE_URL) return;
+  const subj = S.subjects.find(x => x.id === activeSubj) || S.subjects[0];
+  await syncFirebase(`rooms/${encodeURIComponent(S.roomCode)}/members/${encodeURIComponent(S.profile.name)}`, {
+    updatedAt: Date.now(),
+    todayMin: todayMinutes(),
+    weekMin: weekMinutes(),
+    avatar: S.profile.avatar,
+    color: S.profile.color,
+    subject: subj ? subj.name : 'Physics',
+    status: statusOverride || (running ? 'study' : 'away')
+  });
+}
+
 async function fetchRoomMembers(code) {
   if (!FIREBASE_URL) return null;
   try {
@@ -126,11 +140,28 @@ async function fetchRoomMembers(code) {
       name,
       avatar: info.avatar || '🧑‍🎓',
       color: info.color || '#00E59B',
-      status: info.status || 'study',
-      subject: info.subject || 'পড়াশোনা',
+      status: info.status || 'away',
+      subject: info.subject || 'Study',
       todayMin: Number(info.todayMin) || 0,
-      lastSeen: 'রুম কোডে যুক্ত'
+      weekMin: Number(info.weekMin) || 0,
+      lastSeen: info.updatedAt ? (Date.now() - info.updatedAt < 120000 ? 'এইমাত্র সক্রিয়' : 'সম্প্রতি সক্রিয়') : 'রুম কোডে যুক্ত'
     }));
+  } catch {
+    return null;
+  }
+}
+
+async function fetchRoomCheers(code) {
+  if (!FIREBASE_URL) return null;
+  try {
+    const r = await fetch(`${FIREBASE_URL}/rooms/${encodeURIComponent(code)}/cheers.json`);
+    if (!r.ok) return null;
+    const data = await r.json();
+    if (!data || typeof data !== 'object') return [];
+    return Object.values(data)
+      .filter(m => m && m.text)
+      .sort((a, b) => (b.time || 0) - (a.time || 0))
+      .slice(0, 10);
   } catch {
     return null;
   }
@@ -280,6 +311,7 @@ function toggleTimer() {
       targetEndMs = null;
     }
     updateTimerUI();
+    syncMyPresence('away');
     return;
   }
   running = true;
@@ -291,6 +323,7 @@ function toggleTimer() {
   clearInterval(timerId);
   timerId = setInterval(syncFromClock, 250);
   syncFromClock();
+  syncMyPresence('study');
 }
 
 function resetTimer() {
@@ -390,33 +423,58 @@ function renderInbox() {
 async function renderRoom() {
   const priv = isPrivateRoom(S.roomCode);
   let members = getActiveRoomMembers();
+  let remote = [];
 
-  if (priv && FIREBASE_URL) {
-    const remote = await fetchRoomMembers(S.roomCode);
-    if (remote) {
-      members = remote;
-      S.privateMembers[S.roomCode] = remote;
-      save();
+  if (FIREBASE_URL) {
+    const fetched = await fetchRoomMembers(S.roomCode);
+    if (fetched) {
+      remote = fetched;
+      if (priv) {
+        members = remote;
+        S.privateMembers[S.roomCode] = remote;
+        save();
+      } else {
+        const demoNames = new Set(DEMO_FRIENDS.map(d => d.name));
+        const liveOnly = remote.filter(r => !demoNames.has(r.name));
+        members = [...liveOnly, ...DEMO_FRIENDS];
+      }
+    }
+    const cheers = await fetchRoomCheers(S.roomCode);
+    if (cheers && cheers.length) {
+      const mine = cheers.filter(c => c.to === S.profile.name || c.from === S.profile.name);
+      if (mine.length) {
+        S.messages = mine.map(c => ({ from: `${c.from} → ${c.to}`, text: c.text, time: 'সম্প্রতি' }));
+        save();
+        renderInbox();
+      }
     }
   }
 
-  const studying = members.filter(f => f.status === 'study').length + (running ? 1 : 0);
-  const totalMin = members.reduce((a, f) => a + f.todayMin, todayMinutes());
-  const totalCount = priv
-    ? (members.some(m => m.name === S.profile.name) ? members.length : members.length + 1)
-    : members.length + 1;
+  const meInList = members.some(m => m.name === S.profile.name);
+  const myCard = {
+    id: 'me',
+    name: S.profile.name + ' (তুমি)',
+    avatar: S.profile.avatar,
+    color: S.profile.color,
+    status: running ? 'study' : 'away',
+    subject: (S.subjects.find(x => x.id === activeSubj) || {}).name || 'Study',
+    todayMin: todayMinutes(),
+    lastSeen: 'এইমাত্র সক্রিয়',
+    isMe: true
+  };
+  const displayList = meInList
+    ? members.map(m => m.name === S.profile.name ? { ...m, isMe: true, name: m.name + ' (তুমি)', status: running ? 'study' : m.status, todayMin: Math.max(m.todayMin, todayMinutes()) } : m)
+    : [myCard, ...members];
+
+  const studying = displayList.filter(f => f.status === 'study').length;
+  const totalMin = displayList.reduce((a, f) => a + (Number(f.todayMin) || 0), 0);
+  const totalCount = displayList.length;
 
   $('#netBanner').innerHTML = `<div class="banner">
     ${priv ? '🔒 প্রাইভেট রুম' : '🌐 সাধারণ রুম'}: <b>${esc(S.roomCode)}</b>
-    — ${priv ? 'এই কোড দিয়ে যারা ঢুকবে শুধুমাত্র তাদের নামই এখানে দেখাবে।' : 'যেকোনো নতুন কোড দিলে স্বয়ংক্রিয়ভাবে প্রাইভেট রুম তৈরি হবে।'}
+    — ${priv ? 'এই কোড দিয়ে যারা ঢুকবে শুধুমাত্র তাদের নামই এখানে দেখাবে।' : 'টাইমার চালু করলেই তোমার নাম এখানে লাইভ দেখাবে।'}
+    ${FIREBASE_URL ? ' • <b>Firebase যুক্ত ✓</b>' : ' • <b>Firebase যুক্ত নেই (config.js চেক করো)</b>'}
   </div>`;
-
-  const displayList = priv
-    ? (members.some(m => m.name === S.profile.name) ? members : [
-        { id: 'me', name: S.profile.name + ' (তুমি)', avatar: S.profile.avatar, color: S.profile.color, status: running ? 'study' : 'away', subject: (S.subjects.find(x => x.id === activeSubj) || {}).name || 'পড়াশোনা', todayMin: todayMinutes(), lastSeen: 'এইমাত্র সক্রিয়', isMe: true },
-        ...members
-      ])
-    : members;
 
   $('#roomBody').innerHTML = `
     <div class="room-top">
@@ -485,7 +543,7 @@ function openMsgDialog(friend, title, info, defaultMsg) {
     if (!txt) return;
     S.messages.unshift({ from: `${S.profile.name} → ${friend.name}`, text: txt, time: 'এইমাত্র' });
     save();
-    syncFirebase(`rooms/${encodeURIComponent(S.roomCode)}/cheers/${Date.now()}`, { from: S.profile.name, to: friend.name, text: txt });
+    syncFirebase(`rooms/${encodeURIComponent(S.roomCode)}/cheers/${Date.now()}`, { from: S.profile.name, to: friend.name, text: txt, time: Date.now() });
     renderInbox();
     dlg.close();
     toast(`${friend.name}-এর কাছে মেসেজ পাঠানো হয়েছে!`);
@@ -677,7 +735,7 @@ $$('#modeSeg button').forEach(b => b.onclick = () => {
   $('#cdRow').hidden = mode === 'sw';
   resetTimer();
 });
-$$('#cdRow .pill').forEach(b => b.onclick = () => {
+$$('#cdRow .pill[data-min]').forEach(b => b.onclick = () => {
   $$('#cdRow .pill').forEach(x => x.classList.remove('on'));
   b.classList.add('on');
   presetMin = Number(b.dataset.min);
@@ -744,6 +802,21 @@ document.addEventListener('click', e => {
     if (t && t.trim()) {
       S.goals.push({ id: Date.now().toString(36), title: t.trim(), cur: 0, max: 10 });
       save(); renderGoals();
+    }
+  } else if (act === 'customMin') {
+    const val = prompt('কত মিনিটের টাইমার সেট করতে চাও? (যেমন: 15, 35, 90)', String(presetMin));
+    const num = Math.round(Number(val));
+    if (val !== null && Number.isFinite(num) && num >= 1 && num <= 360) {
+      presetMin = num;
+      $$('#cdRow .pill').forEach(x => x.classList.remove('on'));
+      const cb = $('#btnCustomMin');
+      if (cb) { cb.classList.add('on'); cb.textContent = `${bn(num)} মি.`; }
+      mode = 'pomo';
+      $$('#modeSeg button').forEach(x => x.classList.toggle('on', x.dataset.mode === 'pomo'));
+      resetTimer();
+      toast(`টাইমার ${bn(num)} মিনিটে সেট হয়েছে!`);
+    } else if (val !== null) {
+      toast('১ থেকে ৩৬০-এর মধ্যে একটি সঠিক সংখ্যা দাও।');
     }
   } else if (act === 'addSubject') {
     const n = prompt('নতুন বিষয়ের নাম:');
